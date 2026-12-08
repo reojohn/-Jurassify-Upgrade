@@ -9,7 +9,9 @@
         "format:check": "prettier --check resources/",
         "lint": "eslint resources/js --ext .js,.jsx,.ts,.tsx",
         "types": "tsc --noEmit",
-        "lint:fix": "eslint resources/js --ext .js,.jsx,.ts,.tsx --fix"
+        "lint:fix": "eslint resources/js --ext .js,.jsx,.ts,.tsx --fix",
+        "build:vercel": "vite build --config vite.vercel.config.ts && node scripts/prepare-vercel-assets.mjs",
+        "preview:vercel": "vite preview --config vite.vercel.config.ts"
     },
     "devDependencies": {
         "@laravel/vite-plugin-wayfinder": "^0.1.3",

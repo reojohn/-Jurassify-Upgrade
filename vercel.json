@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist-vercel",
+  "installCommand": "npm ci",
+  "routes": [
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/(?:timeline|atlas|dinogallery|story|explorer|lab|dashboard|profile|login|register|forgot-password|confirm-password|verify-email)/?",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/creatures/[0-9]+/?",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/(?:settings(?:/[^/]+)?|reset-password/[^/]+)/?",
+      "dest": "/index.html"
+    }
+  ]
+}
