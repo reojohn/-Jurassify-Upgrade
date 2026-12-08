@@ -17,7 +17,7 @@ const DinoGallery: React.FC = () => {
 
     return (
         <div className="p-8 bg-gray-900 min-h-screen">
-            {showCard && <DinoCard dino={sampleDino} onClose={() => setShowCard(false)} />}
+            {showCard && <DinoCard dino={sampleDino} onClose={() => setShowCard(false)} isLoggedIn={false} />}
         </div>
     );
 };

@@ -7,9 +7,11 @@
 
     <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#090d0b">
+    <script>
+        try { document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light'); }
+        catch (_) { document.documentElement.classList.add('dark'); }
+    </script>
 
     <!-- Scripts -->
     @routes
@@ -17,8 +19,6 @@
     @vite(['resources/js/app.tsx'])
     @inertiaHead
 
-    <!-- Spline Viewer Script -->
-    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.6/build/spline-viewer.js"></script>
 </head>
 <body class="font-sans antialiased">
     @inertia

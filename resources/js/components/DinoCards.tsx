@@ -1,301 +1,59 @@
-import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FaHeart, FaRegHeart, FaPencilAlt, FaGripHorizontal, FaTimes, FaAngleDown, FaAngleUp, FaCheck, FaBan } from 'react-icons/fa';
-import { useUser } from '@/hooks/useUser';
-
-interface Dino {
-    _id: string;
-    name: string;
-    image: string;
-    period: string;
-    diet: string;
-    description: string;
-    type: string;
-}
-
-interface DinoCardProps {
-    dino: Dino;
-    onClose: () => void;
-    isLoggedIn: boolean;
-    favorites?: { dinoId: string; note: string }[];
-    addOrUpdateNote?: (fav: { dinoId: string; dinoName: string; image: string; note: string }) => void;
-}
-
-const CHAR_LIMIT = 200;
-
-const DinoCards: React.FC<DinoCardProps> = ({ dino, onClose, isLoggedIn, favorites, addOrUpdateNote }) => {
-    const [isImageFullscreen, setIsImageFullscreen] = useState(false);
-    const [constraints, setConstraints] = useState({ top: 0, left: 0, right: 0, bottom: 0 });
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [isEditingNote, setIsEditingNote] = useState(false);
-    const [showLoginModal, setShowLoginModal] = useState(false);
-    const [currentNote, setCurrentNote] = useState("");
-
-    const { isLoggedIn: isLoggedInHook, toggleFavorite: toggleFavoriteHook, addOrUpdateNote: addOrUpdateNoteHook, isDinoFavorited } = useUser();
-    // Use hook's auth state which updates in real-time after login; fall back to prop if hook undefined
-    const isLoggedInEffective = isLoggedInHook ?? isLoggedIn;
-    const toggleFavFn = toggleFavoriteHook;
-    const updateNoteFn = addOrUpdateNoteHook || addOrUpdateNote;
-
-    const isFavorited = isDinoFavorited ? isDinoFavorited(dino._id) : (favorites ? favorites.some(f => f.dinoId === dino._id) : false);
-
+import { useEffect, useState } from 'react';
+import { Heart, NotebookPen, ScrollText, X } from 'lucide-react';
+import { useExplorer } from '@/hooks/useExplorer';
+import { NOTE_LIMIT } from '@/lib/explorer-collection';
+import { detailImage, fullImage } from '@/lib/creature-covers';
+export interface Dino { _id: string; name: string; image: string; period: string; diet: string; description: string; type: string }
+export default function DinoCards({ dino, onClose }: { dino: Dino; onClose: () => void }) {
+    const { entries, toggleFavorite, saveNote, storageError } = useExplorer();
+    const ref = { dinoId: dino._id, dinoName: dino.name, image: dino.image };
+    const entry = entries.find(x => x.dinoId === dino._id);
+    const [full, setFull] = useState(false);
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState(entry?.note || '');
     useEffect(() => {
-        setCurrentNote("");
-    }, [dino]);
-
-    const isLongDescription = dino.description.length > CHAR_LIMIT;
-    const shortDescription = dino.description.substring(0, CHAR_LIMIT) + (isLongDescription ? '...' : '');
-    const visibleDescription = isExpanded ? dino.description : shortDescription;
-
-    const toggleExpansion = () => setIsExpanded(prev => !prev);
-    const handleImageClick = () => setIsImageFullscreen(true);
-
-    const handleToggleFavorite = () => {
-        if (!isLoggedInEffective) {
-            setShowLoginModal(true);
-            return;
-        }
-        if (toggleFavFn) toggleFavFn(dino._id, dino.name, dino.image);
-    };
-
-    const handleToggleNotesEditor = () => {
-        if (!isLoggedInEffective) {
-            setShowLoginModal(true);
-            return;
-        }
-        setIsEditingNote(prev => !prev);
-    };
-
-    const handleSaveNote = () => {
-        if (!isLoggedInEffective) return;
-        if (updateNoteFn) {
-            updateNoteFn({ dinoId: dino._id, dinoName: dino.name, image: dino.image, note: currentNote });
-        }
-        setIsEditingNote(false);
-    };
-
-    useEffect(() => {
-        const updateConstraints = () => {
-            const padding = 32;
-            setConstraints({
-                top: -(window.innerHeight - padding - 300),
-                bottom: padding,
-                left: -(window.innerWidth - padding - 400),
-                right: padding,
-            });
-        };
-        updateConstraints();
-        window.addEventListener("resize", updateConstraints);
-        return () => window.removeEventListener("resize", updateConstraints);
-    }, []);
-
-    return (
-        <>
-            {/* Draggable Modal */}
-            <motion.div
-                drag
-                dragConstraints={constraints}
-                dragElastic={0.2}
-                dragMomentum={false}
-                dragHandle=".drag-handle"
-                initial={{ x: 0, y: 0 }}
-                className="bg-gray-800 p-6 rounded-2xl shadow-xl space-y-4 text-white w-full max-h-[90vh] overflow-auto"
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            >
-                <AnimatePresence>
-                    <div className="flex justify-center -mt-4 mb-2 text-gray-500 hover:text-gray-300 transition duration-150 drag-handle cursor-grab active:cursor-grabbing">
-                        <FaGripHorizontal className="w-8 h-1.5 opacity-80" />
-                    </div>
-                </AnimatePresence>
-
-                <div className="flex justify-between items-start pointer-events-auto">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="absolute top-3 right-3 z-10 text-white bg-red-600 hover:bg-red-700 rounded-full w-8 h-8 flex items-center justify-center font-bold transition-transform hover:scale-110 shadow-lg"
-                        aria-label="Close card"
-                    >
-                        <FaTimes />
-                    </button>
-                    <h3 className="text-3xl font-extrabold text-green-400">{dino.name}</h3>
+        const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { if (full) setFull(false); else onClose(); } };
+        window.addEventListener('keydown', escape); return () => window.removeEventListener('keydown', escape);
+    }, [onClose, full]);
+    const action = 'j-btn j-btn-soft';
+    return <article aria-label={`${dino.name} details`} className="relative max-h-[85vh] overflow-y-auto j-panel j-specimen-modal" onClick={e => e.stopPropagation()}>
+        <button type="button" aria-label="Close creature details" onClick={onClose} className="absolute right-4 top-4 z-10 j-btn j-btn-on-art"><X size={17} aria-hidden="true" /></button>
+        <div className="j-specimen-hero">
+            <img src={detailImage(dino.image)} alt={dino.name} className="j-specimen-hero-image" decoding="async" />
+            <div className="j-specimen-hero-overlay" />
+            <div className="j-specimen-hero-copy">
+                <span className="j-chip j-chip-on-art">{dino.period}</span>
+                <h3 className="j-title mt-4">{dino.name}</h3>
+                <p className="mt-3 text-sm text-[#e5e6d9]">{dino.period} · {dino.type} · {dino.diet}</p>
+            </div>
+        </div>
+        <div className="p-5 sm:p-7">
+            <button type="button" className="j-btn j-btn-soft mb-4" onClick={()=>setFull(true)}>View larger illustration</button>
+            <div className="j-specimen-summary">
+                <div className="j-panel p-4">
+                    <p className="j-kicker mb-2">Archive summary</p>
+                    <p className="text-sm leading-relaxed j-muted">{dino.description}</p>
                 </div>
-
-                {/* Dino Image */}
-                <div className="relative overflow-hidden rounded-xl pointer-events-auto">
-                    <img
-                        src={dino.image}
-                        alt={dino.name}
-                        className="w-full h-auto max-h-[60vh] object-contain rounded-xl shadow-lg cursor-pointer"
-                        onClick={handleImageClick}
-                        onError={(e) => { const target = e.target as HTMLImageElement; target.src = "https://placehold.co/400x400/065F46/FFFFFF?text=Image+Unavailable"; }}
-                    />
+                <div className="j-panel p-4">
+                    <p className="j-kicker mb-2">Classification</p>
+                    <dl className="j-specimen-facts text-sm">
+                        <div><dt>Period</dt><dd>{dino.period}</dd></div>
+                        <div><dt>Type</dt><dd>{dino.type}</dd></div>
+                        <div><dt>Diet</dt><dd>{dino.diet}</dd></div>
+                    </dl>
                 </div>
-
-                {/* Description */}
-                <div className="space-y-4 mt-2 pointer-events-auto">
-                    <div className="text-sm text-gray-300">
-                        <p className="leading-relaxed whitespace-pre-wrap">{visibleDescription}</p>
-                        {isLongDescription && (
-                            <motion.button
-                                type="button"
-                                onClick={toggleExpansion}
-                                whileHover={{ opacity: 0.8 }}
-                                className="mt-2 text-green-400 text-sm font-semibold flex items-center space-x-1 transition-colors pointer-events-auto"
-                            >
-                                <span>{isExpanded ? 'Read Less' : 'Read More'}</span>
-                                {isExpanded ? <FaAngleUp /> : <FaAngleDown />}
-                            </motion.button>
-                        )}
-                    </div>
-
-                    {/* Notes Editor */}
-                    <AnimatePresence>
-                        {isEditingNote && (
-                            <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="p-3 bg-gray-700/50 rounded-lg space-y-2 overflow-hidden pointer-events-auto"
-                            >
-                                <textarea
-                                    value={currentNote}
-                                    onChange={(e) => setCurrentNote(e.target.value)}
-                                    placeholder="Type your notes here..."
-                                    rows={3}
-                                    className="w-full p-2 bg-gray-900 text-white rounded-md border border-gray-600 focus:ring-yellow-500 focus:border-yellow-500 text-sm"
-                                />
-                                <div className="flex justify-end space-x-2">
-                                    <motion.button
-                                        type="button"
-                                        onClick={() => setIsEditingNote(false)}
-                                        whileHover={{ scale: 1.05 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        className="flex items-center gap-1 px-3 py-1 bg-red-700 text-white rounded-full text-xs hover:bg-red-800 transition"
-                                    >
-                                        <FaBan /> Cancel
-                                    </motion.button>
-                                    <motion.button
-                                        type="button"
-                                        onClick={handleSaveNote}
-                                        whileHover={{ scale: 1.05 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        className="flex items-center gap-1 px-3 py-1 bg-yellow-600 text-black rounded-full text-xs hover:bg-yellow-700 transition"
-                                    >
-                                        <FaCheck /> Save Note
-                                    </motion.button>
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-
-                    {currentNote && !isEditingNote && (
-                        <blockquote className="text-xs italic text-yellow-400 border-l-4 border-yellow-400 pl-3 pt-2 pointer-events-auto">
-                            "{currentNote}"
-                        </blockquote>
-                    )}
-
-                    {/* Action Buttons */}
-                    <div className="flex justify-between gap-4 pt-2 pointer-events-auto">
-                        <motion.button
-                            type="button"
-                            onClick={handleToggleFavorite}
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-colors 
-                                ${isFavorited 
-                                    ? 'bg-red-600 text-white hover:bg-red-700' 
-                                    : 'bg-green-700 text-white hover:bg-green-600'}`}
-                        >
-                            {isFavorited ? <FaHeart /> : <FaRegHeart />}
-                            {isFavorited ? 'Remove Favorite' : 'Add to Favorites'}
-                        </motion.button>
-                        <motion.button
-                            type="button"
-                            onClick={handleToggleNotesEditor}
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-yellow-600 text-black hover:bg-yellow-700 transition-colors"
-                        >
-                            <FaPencilAlt />
-                            {isEditingNote ? 'Close Editor' : currentNote ? 'Edit Note' : 'Add Note'}
-                        </motion.button>
-                    </div>
-                </div>
-            </motion.div>
-
-            {/* Fullscreen Image */}
-            <AnimatePresence>
-                {isImageFullscreen && (
-                    <motion.div
-                        key="fullscreen-image-backdrop"
-                        className="fixed inset-0 z-[999] flex items-center justify-center bg-black/90 backdrop-blur-md p-4"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => setIsImageFullscreen(false)}
-                    >
-                        <motion.div
-                            key="fullscreen-image"
-                            initial={{ scale: 0.5 }}
-                            animate={{ scale: 1 }}
-                            exit={{ scale: 0.5 }}
-                            transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                            className="relative max-w-full max-h-full pointer-events-auto"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <img
-                                src={dino.image}
-                                alt={dino.name}
-                                className="object-contain max-w-[95vw] max-h-[95vh] rounded-xl shadow-2xl"
-                                onError={(e) => { const target = e.target as HTMLImageElement; target.src = "https://placehold.co/800x600/065F46/FFFFFF?text=Image+Unavailable"; }}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setIsImageFullscreen(false)}
-                                className="absolute top-4 right-4 text-white bg-red-600 hover:bg-red-700 rounded-full w-8 h-8 flex items-center justify-center font-bold transition-transform hover:scale-110 shadow-lg"
-                                aria-label="Close full-screen image"
-                            >
-                                <FaTimes />
-                            </button>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Login Modal */}
-            <AnimatePresence>
-                {showLoginModal && !isLoggedInEffective && (
-                    <motion.div
-                        className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 backdrop-blur-sm"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => setShowLoginModal(false)}
-                    >
-                        <motion.div
-                            className="bg-gray-800 rounded-xl p-6 w-80 max-w-[90vw] text-white shadow-2xl"
-                            initial={{ scale: 0.5 }}
-                            animate={{ scale: 1 }}
-                            exit={{ scale: 0.5 }}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <h3 className="text-xl font-bold text-yellow-400 mb-4">Login Required</h3>
-                            <p className="text-gray-300 mb-6">Please log in to manage your favorites or notes.</p>
-                            <div className="flex justify-end">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowLoginModal(false)}
-                                    className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-full text-white font-semibold"
-                                >
-                                    Close
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </>
-    );
-};
-
-export default DinoCards;
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+                <button type="button" aria-pressed={Boolean(entry?.favorite)} className={`${action} ${entry?.favorite ? 'j-active' : ''}`} onClick={() => toggleFavorite(ref)}><Heart size={16} aria-hidden="true" />{entry?.favorite ? 'Remove favorite' : 'Add to favorites'}</button>
+                <button type="button" className={action} onClick={() => { setDraft(entry?.note || ''); setEditing(true); }}><NotebookPen size={16} aria-hidden="true" />{entry?.note ? 'Edit note' : 'Add note'}</button>
+            </div>
+            {editing ? <div className="mt-4 space-y-2">
+                <label htmlFor="creature-note" className="text-sm font-semibold">Research note</label>
+                <textarea id="creature-note" autoFocus rows={5} maxLength={NOTE_LIMIT} value={draft} onChange={e => setDraft(e.target.value)} className="w-full j-input" />
+                <div className="flex flex-wrap gap-2"><button type="button" className="j-btn j-btn-primary" onClick={() => { saveNote(ref, draft); setEditing(false); }}>Save note</button><button type="button" className={action} onClick={() => setEditing(false)}>Cancel</button></div>
+            </div> : entry?.note && <div className="mt-4 j-panel p-4"><p className="j-kicker mb-2">Field note</p><p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--j-ink)]"><ScrollText size={14} className="mr-2 inline-block align-[-2px]" aria-hidden="true" />{entry.note}</p></div>}
+            <p className="mt-4 text-xs j-muted" role="status">{storageError || 'Favorites and notes are saved on this browser only.'}</p>
+        </div>
+        {full && <div className="fixed inset-0 z-[100] grid place-items-center bg-black/95 p-4" role="dialog" aria-modal="true" aria-label="Creature illustration" onClick={()=>setFull(false)}><img src={fullImage(dino.image)} alt={dino.name} className="max-h-[88vh] max-w-full object-contain rounded-lg" style={{background:"#253b2e"}}/><button type="button" autoFocus className="absolute right-4 top-4 j-btn j-btn-on-art" onClick={()=>setFull(false)}>Back to record</button></div>}
+    </article>;
+}

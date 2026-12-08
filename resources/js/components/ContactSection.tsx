@@ -32,59 +32,45 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact-section" className="relative w-full h-screen overflow-hidden bg-black text-white">
+    <section id="contact-section" className="relative w-full min-h-screen overflow-hidden bg-black">
 
-      {/* Spline 3D Background */}
-      <spline-viewer
-        url="https://prod.spline.design/9DftotQNNr5rW5RR/scene.splinecode"
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: 0,
-          pointerEvents: 'none',
-          transform: 'scale(1.2)',
-          transformOrigin: 'center center',
-        }}
-      ></spline-viewer>
+
 
       {/* Contact Form Card */}
-      <div className="relative z-10 flex items-center justify-start h-full px-20">
-        <div className="w-full max-w-xl bg-gray-900/70 backdrop-blur-md border border-gray-700 rounded-2xl p-8 shadow-lg">
+      <div className="relative z-10 flex items-center justify-start min-h-screen px-4 py-16 md:px-20">
+        <div className="j-panel w-full max-w-xl p-5 sm:p-8">
           <div className="text-left mb-6">
-            <h2 className="text-4xl font-extrabold tracking-tight text-green-400">
+            <h2 className="j-section-title">
               Contact & Feedback
             </h2>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm j-muted">
               We value your input. Send us your questions, ideas, or bug reports!
             </p>
           </div>
 
           <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-slate-300">Your Name</label>
-              <input type="text" name="name" placeholder="Your Name" required
-                className="mt-1 block w-full bg-gray-800 border border-gray-600 rounded-md p-3 text-white focus:ring-green-500 focus:border-green-500"
+              <label htmlFor="name" className="block text-sm font-medium j-muted">Your Name</label>
+              <input type="text" id="name" name="name" placeholder="Your Name" required
+                className="j-input mt-1"
               />
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-300">Email Address</label>
-              <input type="email" name="_replyto" placeholder="Your Email" required
-                className="mt-1 block w-full bg-gray-800 border border-gray-600 rounded-md p-3 text-white focus:ring-green-500 focus:border-green-500"
+              <label htmlFor="email" className="block text-sm font-medium j-muted">Email Address</label>
+              <input type="email" id="email" name="_replyto" placeholder="Your Email" required
+                className="j-input mt-1"
               />
             </div>
 
             <div>
-              <label htmlFor="feedback" className="block text-sm font-medium text-slate-300">Feedback / Message</label>
-              <textarea name="message" placeholder="Your Message" rows={4} required
-                className="mt-1 block w-full bg-gray-800 border border-gray-600 rounded-md p-3 text-white focus:ring-green-500 focus:border-green-500"
+              <label htmlFor="feedback" className="block text-sm font-medium j-muted">Feedback / Message</label>
+              <textarea id="feedback" name="message" placeholder="Your Message" rows={4} required
+                className="j-input mt-1"
               ></textarea>
             </div>
 
-            <button type="submit" className="w-full py-3 px-4 border border-transparent rounded-md text-base font-medium text-black bg-green-400 hover:bg-green-500 transition duration-150">
+            <button type="submit" className="j-btn j-btn-primary w-full">
               Send Feedback
             </button>
           </form>
@@ -94,10 +80,10 @@ export default function ContactSection() {
       {/* Modal */}
       {modal.show && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-          <div className="bg-gray-900 rounded-xl p-6 w-96 text-center shadow-lg">
+          <div className="j-panel p-6 w-96 max-w-[90vw] text-center">
             <h3 className="text-xl font-bold mb-2">{modal.title}</h3>
             <p className="mb-4">{modal.message}</p>
-            <button className="px-4 py-2 bg-green-400 rounded hover:bg-green-500" onClick={() => setModal({ ...modal, show: false })}>
+            <button className="j-btn j-btn-primary" onClick={() => setModal({ ...modal, show: false })}>
               OK
             </button>
           </div>

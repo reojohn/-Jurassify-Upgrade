@@ -1,37 +1,9 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 type Theme = 'light' | 'dark';
-
-interface ThemeContextType {
-  theme: Theme;
-  toggleTheme: () => void;
+const ThemeContext = createContext<{theme: Theme; toggleTheme: () => void; setTheme: (theme: Theme) => void} | null>(null);
+export function ThemeProvider({children}: {children: ReactNode}) {
+    const [theme,setTheme] = useState<Theme>(() => { try { return localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } });
+    useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); document.querySelector('meta[name=theme-color]')?.setAttribute('content',theme==='dark'?'#090d0b':'#f3efe5'); try { localStorage.setItem('theme',theme); } catch { /* optional preference */ } },[theme]);
+    return <ThemeContext.Provider value={{theme,setTheme,toggleTheme:()=>setTheme(t=>t==='dark'?'light':'dark')}}>{children}</ThemeContext.Provider>;
 }
-
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
-export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setTheme] = useState<Theme>('dark');
-
-  useEffect(() => {
-    const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [theme]);
-
-  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
-
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
-};
-
-export const useTheme = () => {
-  const context = useContext(ThemeContext);
-  if (!context) throw new Error('useTheme must be used inside ThemeProvider');
-  return context;
-};
+export function useTheme() { const value=useContext(ThemeContext); if(!value) throw new Error('ThemeProvider is missing.'); return value; }

@@ -1,73 +1,25 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
+Route::get('/', fn () => Inertia::render('Home'))->name('home');
+Route::get('/explorer', fn () => Inertia::render('dashboard'))->name('explorer');
+Route::redirect('/dashboard', '/explorer')->name('dashboard');
+Route::get('/story', fn () => Inertia::render('StoryPage'))->name('story');
+Route::get('/dinogallery', fn () => Inertia::render('DinoGallery'))->name('dinogallery');
 
-file_put_contents(storage_path('logs/web-routes-hit.log'), 'web.php loaded at '.now().PHP_EOL, FILE_APPEND);
+Route::get('/lab', fn () => Inertia::render('DiscoveryLab', ['aiEnabled' => app()->environment('local') && config('jurassify.ai.enabled') && filled(config('jurassify.ai.key')) && filled(config('jurassify.ai.model'))]))->name('lab');
+Route::post('/lab/ask', \App\Http\Controllers\DiscoveryLabController::class)->middleware('throttle:5,1')->name('lab.ask');
 
-Route::get('/', function () {
-    return Inertia::render('Home', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-});
+Route::get('/timeline', fn () => Inertia::render('GeologicalTimeline'))->name('timeline');
+Route::get('/atlas', fn () => Inertia::render('DiscoveryAtlas'))->name('atlas');
+Route::get('/creatures/{id}', fn ($id) => Inertia::render('CreatureProfile', ['id' => $id]))->whereNumber('id')->name('creature');
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-require __DIR__.'/auth.php';
-
-Route::post('/mock-login', function (\Illuminate\Http\Request $request) {
-    $email = $request->email;
-
-    $user = DB::table('users')->where('email', $email)->first();
-
-    if (! $user) {
-        return response()->json([
-            'success' => false,
-            'message' => 'User not found',
-        ], 404);
-    }
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Mock login successful',
-        'user' => $user,
-    ]);
-});
-
-
-Route::get('/test-db', function () {
-    try {
-        DB::connection()->getPdo();
-        return 'SQLite connection works!';
-    } catch (\Exception $e) {
-        return 'Error: ' . $e->getMessage();
-    }
-});
-
-
-
-Route::get('/story', function () {
-    return Inertia::render('pages/StoryPage'); 
-});
-
-
-
-
-Route::get('/dinogallery', function () {
-    return Inertia::render('DinoGalleryPage');
-});
-
+// Old bookmarks remain useful; no account mutation routes are registered.
+foreach (['login', 'register', 'forgot-password', 'confirm-password', 'verify-email'] as $path) {
+    Route::get('/'.$path, fn () => redirect('/'));
+}
+Route::get('/reset-password/{token}', fn () => redirect('/'));
+Route::get('/profile', fn () => redirect('/explorer'));
+Route::get('/settings/{section?}', fn () => redirect('/explorer'));

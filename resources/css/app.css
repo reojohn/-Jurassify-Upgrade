@@ -40,3 +40,29 @@
 }
 
 
+
+/* Compatibility tokens for existing account/settings components on Tailwind 3. */
+@layer base {
+  :root {
+    --background: 0 0% 100%; --foreground: 222 47% 11%;
+    --card: 0 0% 100%; --primary: 222 47% 11%; --primary-foreground: 0 0% 100%;
+    --muted: 210 40% 96%; --muted-foreground: 215 16% 47%;
+    --border: 214 32% 91%; --ring: 215 20% 65%; --destructive: 0 72% 51%;
+  }
+  .dark {
+    --background: 222 47% 11%; --foreground: 210 40% 98%;
+    --card: 217 33% 17%; --primary: 210 40% 98%; --primary-foreground: 222 47% 11%;
+    --muted: 217 33% 17%; --muted-foreground: 215 20% 65%;
+    --border: 215 25% 27%; --ring: 215 20% 65%; --destructive: 0 72% 51%;
+  }
+}
+
+/* Phase 2 performance hotfix: avoid costly compositing on the long homepage. */
+.jurassify-performance [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.jurassify-performance .animate-pulse-slow,
+.jurassify-performance .animate-dinoRoar,
+.jurassify-performance .animate-bounce-slow,
+.jurassify-performance .animate-spin-slow { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .jurassify-performance *, .jurassify-performance *::before, .jurassify-performance *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

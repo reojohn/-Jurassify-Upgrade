@@ -1,9 +1,9 @@
-import Checkbox from '@/Components/Checkbox';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
+import Checkbox from '@/components/Checkbox';
+import InputError from '@/components/InputError';
+import InputLabel from '@/components/InputLabel';
+import PrimaryButton from '@/components/PrimaryButton';
+import TextInput from '@/components/TextInput';
+import GuestLayout from '@/layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
@@ -80,7 +80,7 @@ export default function Login({
                             onChange={(e) =>
                                 setData(
                                     'remember',
-                                    (e.target.checked || false) as false,
+                                    e.target.checked,
                                 )
                             }
                         />
@@ -105,6 +105,7 @@ export default function Login({
                     </PrimaryButton>
                 </div>
             </form>
+            <p className="mt-4 text-center text-sm text-gray-600">New to Jurassify? <Link href="/register" className="underline">Create an account</Link></p>
         </GuestLayout>
     );
 }

@@ -35,7 +35,7 @@ const defaultDevelopers: Developer[] = [
     name: 'Alethea', 
     role: 'Designer & Frontend Developer', 
     github: 'https://github.com/alethea03', 
-    facebook: 'www.facebook.com/aletheasanchez.9',
+    facebook: 'https://www.facebook.com/aletheasanchez.9',
     program: 'Information Technology',
     dream_job: 'Web Developer and Designer at a leading tech company.',
     hobbies: 'Singing, crocheting, and exploring new cafes.',
@@ -103,11 +103,11 @@ export default function DevelopersSection({
   }, []);
 
   return (
-    <section className="bg-gradient-to-r from-gray-200 via-gray-300 to-gray-100 dark:from-slate-800 dark:via-slate-900 dark:to-black text-gray-900 dark:text-white py-16 px-6" id="contributors">
+    <section className="j-section j-container" id="contributors">
       <div className="mx-auto max-w-7xl">
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-extrabold tracking-tight text-green-600 dark:text-green-400">{title}</h2>
-          <p className="mt-3 text-lg max-w-3xl mx-auto text-slate-700 dark:text-slate-300">{description}</p>
+          <h2 className="j-section-title">{title}</h2>
+          <p className="mt-3 text-lg max-w-3xl mx-auto j-muted ">{description}</p>
         </div>
 
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -118,57 +118,56 @@ export default function DevelopersSection({
             return (
               <article
                 key={`${dev.name}-${idx}`}
-                className={`border border-slate-300 dark:border-slate-700 p-6 rounded-xl shadow-xl transform transition-all duration-300 cursor-pointer
+                className={`j-panel p-5
                   ${isExpanded 
-                    ? 'lg:col-span-3 bg-gray-100 dark:bg-gray-800 shadow-2xl scale-100' 
-                    : 'bg-gray-200/60 dark:bg-gray-900/60 hover:bg-gray-300/80 dark:hover:bg-gray-800/80 hover:scale-[1.02]'
+                    ? 'lg:col-span-3' 
+                    : ''
                   }`}
-                onClick={() => setExpandedDevId(isExpanded ? null : devId)}
               >
-                <div className={`flex ${isExpanded ? 'flex-col sm:flex-row' : 'flex-row'} items-start gap-6`}>
+                <div className={`flex ${isExpanded ? 'flex-col sm:flex-row' : 'flex-row'} items-start gap-4`}>
                   <div className="flex-shrink-0">
                     <img 
                       src={
                         dev.name === 'Reo' ? '/reo.png' :
-                        dev.name === 'Kristel Mae' ? '/kristel.png' :
-                        dev.name === 'Alethea' ? '/alethea.png' :
+                        dev.name === 'Kristel Mae' ? '/optimized/kristel.webp' :
+                        dev.name === 'Alethea' ? '/optimized/alethea.webp' :
                         ''
                       } 
-                      alt={dev.name} 
-                      className="w-20 h-20 rounded-xl border-2 border-white shadow-lg object-cover"
+                      alt={dev.name} loading="lazy" decoding="async" 
+                      className="w-16 h-16 rounded-xl border-2 border-white shadow-lg object-cover"
                     />
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between flex-wrap">
-                      <h3 className="text-3xl font-extrabold">{dev.name}</h3>
-                      {dev.role && <span className="text-md font-semibold text-green-600 dark:text-green-400">{dev.role}</span>}
+                      <h3 className="text-xl font-semibold">{dev.name}</h3>
+                      {dev.role && <span className="text-md font-semibold text-[var(--j-accent)] ">{dev.role}</span>}
                     </div>
 
-                    <div className="mt-2 flex items-center gap-3">
-                      <span className="text-sm text-slate-600 dark:text-slate-400">Socials:</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <span className="text-sm j-muted ">Socials:</span>
                       {dev.github && (
-                        <a href={dev.github} target="_blank" rel="noopener noreferrer" className="text-sm text-gray-800 dark:text-gray-200 hover:text-green-500 dark:hover:text-green-400 transition-colors">GitHub</a>
+                        <a href={dev.github} target="_blank" rel="noopener noreferrer" className="text-sm j-muted hover:text-green-500 transition-colors">GitHub</a>
                       )}
-                      {dev.facebook && (
-                        <a href={dev.facebook} target="_blank" rel="noopener noreferrer" className="text-sm text-gray-800 dark:text-gray-200 hover:text-blue-500 dark:hover:text-blue-400 transition-colors">Facebook</a>
+                      {dev.facebook && dev.facebook !== '#' && (
+                        <a href={dev.facebook} target="_blank" rel="noopener noreferrer" className="text-sm j-muted hover:text-blue-500 dark:hover:text-blue-400 transition-colors">Facebook</a>
                       )}
                     </div>
 
                     {isExpanded && (
-                      <div className="mt-6 pt-4 border-t border-slate-300 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-4 text-slate-700 dark:text-slate-300">
+                      <div className="mt-6 pt-4 border-t border-[var(--j-border)] grid grid-cols-1 sm:grid-cols-2 gap-4 j-muted ">
 
                         <div className="space-y-4">
                           <div>
-                            <p className="font-semibold text-green-600 dark:text-green-400">Program:</p>
+                            <p className="font-semibold text-[var(--j-accent)] ">Program:</p>
                             <p>{dev.program}</p>
                           </div>
                           <div>
-                            <p className="font-semibold text-green-600 dark:text-green-400">Dream Job/Life:</p>
+                            <p className="font-semibold text-[var(--j-accent)] ">Dream Job/Life:</p>
                             <p>{dev.dream_job}</p>
                           </div>
                           <div>
-                            <p className="font-semibold text-green-600 dark:text-green-400">Hobbies:</p>
+                            <p className="font-semibold text-[var(--j-accent)] ">Hobbies:</p>
                             <p>{dev.hobbies}</p>
                           </div>
                         </div>
@@ -206,6 +205,8 @@ export default function DevelopersSection({
                                   },
                                   plugins: { legend: { display: false } },
                                   responsive: true,
+                                  animation: false,
+                                  devicePixelRatio: 1,
                                   maintainAspectRatio: false,
                                 }}
                               />
@@ -215,7 +216,7 @@ export default function DevelopersSection({
 
                         {dev.skills && dev.skills.length > 0 && (
                           <div className="col-span-full mt-4">
-                            <p className="font-semibold text-green-600 dark:text-green-400 mb-2">Skills:</p>
+                            <p className="font-semibold text-[var(--j-accent)] mb-2">Skills:</p>
                             <div className="space-y-2">
                               {dev.skills.map((skill, i) => (
                                 <div key={i}>
@@ -223,9 +224,9 @@ export default function DevelopersSection({
                                     <span>{skill.name}</span>
                                     <span>{skill.level}%</span>
                                   </div>
-                                  <div className="w-full bg-gray-300 dark:bg-gray-700 rounded-full h-2 mt-1">
+                                  <div className="w-full bg-[var(--j-surface)] rounded-full h-2 mt-1">
                                     <div 
-                                      className="bg-green-500 dark:bg-green-400 h-2 rounded-full transition-all duration-500" 
+                                      className="bg-[var(--j-green)] h-2 rounded-full transition-all duration-500" 
                                       style={{ width: `${skill.level}%` }}
                                     ></div>
                                   </div>
@@ -236,14 +237,12 @@ export default function DevelopersSection({
                         )}
 
                         {dev.note && 
-                          <p className="col-span-full mt-2 italic border-t border-dashed border-slate-300 dark:border-slate-700 pt-4">"{dev.note}"</p>
+                          <p className="col-span-full mt-2 italic border-t border-dashed border-[var(--j-border)] pt-4">"{dev.note}"</p>
                         }
                       </div>
                     )}
 
-                    <p className="mt-4 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
-                      {isExpanded ? 'Click to collapse ▲' : 'Click for full details ▼'}
-                    </p>
+                    <button type="button" className="j-btn mt-4" aria-expanded={isExpanded} onClick={()=>setExpandedDevId(isExpanded ? null : devId)}>{isExpanded ? "Show less" : "View contributor"}</button>
                   </div>
                 </div>
               </article>
@@ -251,7 +250,7 @@ export default function DevelopersSection({
           })}
         </div>
 
-        <div className="mt-10 text-center text-sm text-slate-600 dark:text-slate-400">
+        <div className="mt-10 text-center text-sm j-muted ">
           <p>
             Want to add yourself? Read the contributing docs and open a PR — we welcome help from the community.
           </p>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { MapContainer, TileLayer, Marker, ZoomControl } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -18,10 +18,15 @@ interface Dino {
 interface TimelineMapProps {
   dinos: Dino[];
   onMarkerClick: (dino: Dino) => void;
+  darkMode?: boolean;
 }
 
 const TimelineMap: React.FC<TimelineMapProps> = ({ dinos, onMarkerClick }) => {
-  const placeholderImage = "/images/dinos/placeholder.jpg";
+  const placeholderImage = "/optimized/marker-placeholder.webp";
+  const markerIcon = (image: string) => {
+    const name = image?.split("/").pop();
+    return name ? `/optimized/markers/${encodeURIComponent(name.replace(/\.[^.]+$/, ""))}.webp` : placeholderImage;
+  };
 
   const getIconByDinoImage = (image: string) =>
     new L.DivIcon({
@@ -32,7 +37,7 @@ const TimelineMap: React.FC<TimelineMapProps> = ({ dinos, onMarkerClick }) => {
         overflow: hidden;
         border: 3px solid white;
         box-shadow: 0 0 6px rgba(0,0,0,0.5);
-        background-image: url('${image}');
+        background-image: url('${markerIcon(image)}');
         background-size: cover;
         background-position: center;
       "></div>`,
@@ -54,14 +59,17 @@ const TimelineMap: React.FC<TimelineMapProps> = ({ dinos, onMarkerClick }) => {
     });
   };
 
-  const dinosWithOffsets = calculateOffsetPositions(dinos);
+  const dinosWithOffsets = useMemo(() => calculateOffsetPositions(dinos).map(dino => ({ ...dino, icon: getIconByDinoImage(dino.image || "") })), [dinos]);
 
   return (
     <MapContainer
       center={[20, 0]}
       zoom={2}
-      scrollWheelZoom={true}
-      style={{ height: "100vh", width: "100%" }}
+      scrollWheelZoom={false}
+      zoomAnimation={false}
+      fadeAnimation={false}
+      markerZoomAnimation={false}
+      style={{ height: "100%", width: "100%" }}
       zoomControl={false}
     >
       <TileLayer
@@ -73,7 +81,7 @@ const TimelineMap: React.FC<TimelineMapProps> = ({ dinos, onMarkerClick }) => {
         <Marker
           key={`${dino._id}-${idx}`}
           position={[dino.offsetLat, dino.offsetLng]}
-          icon={getIconByDinoImage(dino.image || placeholderImage)}
+          icon={dino.icon}
           eventHandlers={{ click: () => onMarkerClick(dino) }}
         />
       ))}

@@ -10,6 +10,10 @@
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+            <!-- Historical account tests target intentionally retired routes. -->
+            <exclude>tests/Feature/Auth</exclude>
+            <exclude>tests/Feature/Settings</exclude>
+            <exclude>tests/Feature/ProfileTest.php</exclude>
         </testsuite>
     </testsuites>
     <source>

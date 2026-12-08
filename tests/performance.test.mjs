@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {createCreatureLoader} from '../resources/js/lib/creatures.ts';
+import {markerImage,galleryImage} from '../resources/js/lib/creature-covers.ts';
+const records=JSON.parse(readFileSync(new URL('../public/data/creatures-v6.json',import.meta.url),'utf8'));
+const reply=()=>new Response(JSON.stringify(records),{status:200});
+test('concurrent archive consumers share one request and cached result',async()=>{let calls=0;const load=createCreatureLoader(async()=>{calls++;return reply();});const [a,b]=await Promise.all([load(),load()]);assert.equal(calls,1);assert.equal(a,b);assert.equal(await load(),a);assert.equal(a.length,80);assert.equal(a[0]._id,'1');});
+test('aborting one caller does not cancel another consumer',async()=>{let complete;let calls=0;const load=createCreatureLoader(()=>{calls++;return new Promise(r=>{complete=r;});});const controller=new AbortController();const first=load(controller.signal);const second=load();await Promise.resolve();controller.abort();await assert.rejects(first,{name:'AbortError'});complete(reply());assert.equal((await second).length,80);assert.equal(calls,1);});
+test('failed archive request can be retried',async()=>{let calls=0;const load=createCreatureLoader(async()=>++calls===1?new Response('',{status:503}):reply());await assert.rejects(load());assert.equal((await load()).length,80);assert.equal(calls,2);});
+test('already cancelled callers do not start a request',async()=>{let calls=0;const load=createCreatureLoader(async()=>{calls++;return reply();});const controller=new AbortController();controller.abort();await assert.rejects(load(controller.signal),{name:'AbortError'});assert.equal(calls,0);});
+test('every archive record has a dedicated lightweight marker and gallery image',async()=>{const data=await createCreatureLoader(async()=>reply())();for(const d of data){for(const path of [markerImage(d.image),galleryImage(d.image)])assert.ok(existsSync(new URL(`../public${path}`,import.meta.url)),`${d.name} ${path}`);}});
+test('responsive editorial media variants exist',()=>{for(const p of ['hero-960','era-triassic-600','era-jurassic-600','era-cretaceous-600','field-record-600'])assert.ok(existsSync(new URL(`../public/optimized/editorial/${p}.webp`,import.meta.url)));});

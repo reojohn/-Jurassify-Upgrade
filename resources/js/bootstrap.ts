@@ -1,8 +1,3 @@
 import axios from 'axios';
-
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
-
-const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-if (token) {
-    axios.defaults.headers.common['X-CSRF-TOKEN'] = token;
-}
+// Axios reads Laravel's current XSRF-TOKEN cookie for same-origin requests.

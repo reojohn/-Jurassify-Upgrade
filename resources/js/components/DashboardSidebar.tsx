@@ -178,13 +178,6 @@ export default function DashboardSidebar({ isOpen, onClose, setViewMode, onLogou
     // State to manage the active content view (Favorites, Settings)
     const [activeView, setActiveView] = useState('Favorites');
     
-    // Debug: Log favorites on mount and when they change
-    React.useEffect(() => {
-        console.log('=== DashboardSidebar Debug ===');
-        console.log('activeView:', activeView);
-        console.log('favorites:', favorites);
-        console.log('=============================');
-    }, [activeView, favorites]);
 
     const renderContent = () => {
         try {
@@ -196,7 +189,7 @@ export default function DashboardSidebar({ isOpen, onClose, setViewMode, onLogou
                 case 'Settings':
                     return <SettingsView />;
                 default:
-                    return <p className="p-4 text-slate-300">Welcome, {user?.username}.</p>;
+                    return <p className="p-4 text-slate-300">Welcome, {user?.name}.</p>;
             }
         } catch (err) {
             console.error('Error rendering DashboardSidebar content:', err);
